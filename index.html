@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ivy: разбор и сборка</title>
+<meta name="description" content="Разбор 29 игр на Ivy в Deadlock: оценка против игроков Oracle+, сборка предметов по фазам, прокачка умений и что улучшить.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14201a;--moss:#24382b;--moss2:#1b2b21;--stone:#3a3f3a;--ink:#eef0e4;--dim:#b8c2ac;--gold:#e7b54a;--bad:#ef6a55;--good:#9fd86b;--w:#f0b25e;--v:#a9d27a;--s:#c6a6ef;--r:6px;--g:16px;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Forum,Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--g)}
+.hero{background:radial-gradient(120% 90% at 85% 40%,#3d5a3f 0,#1b2b21 55%,#101a14 100%);border-bottom:3px solid var(--gold)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end;min-height:min(78vh,640px);padding-top:32px}
+.hero h1{font-size:clamp(38px,6vw,68px);color:var(--ink)}
+.hero p{font-size:19px;color:var(--dim);max-width:52ch;margin:14px 0 22px}
+.hero .who{color:var(--gold);font-size:17px;font-weight:700;margin-bottom:10px}
+.hero img{width:100%;max-height:600px;object-fit:contain;object-position:bottom;display:block;filter:drop-shadow(0 20px 30px #000a)}
+.grade{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding-bottom:32px}
+.big{font:clamp(72px,10vw,112px)/.9 Forum,serif;color:var(--gold)}
+.big small{font-size:.35em;color:var(--dim)}
+.grade div:last-child{max-width:34ch;color:var(--dim);font-size:16px}
+section{padding:44px 0;border-bottom:1px solid #ffffff12}
+section h2{font-size:clamp(30px,4vw,44px);margin-bottom:8px}
+.lead{color:var(--dim);margin:0 0 22px;max-width:70ch}
+.scores{display:grid;gap:10px}
+.sc{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 54px;gap:14px;align-items:center}
+.sc .t{height:14px;background:#ffffff14;border-radius:3px;overflow:hidden}
+.sc .t div{height:100%;background:var(--c);border-radius:3px;transform-origin:left;animation:grow .9s var(--ease) both}
+.sc b{font:28px/1 Forum,serif;text-align:right}
+.sc em{grid-column:1/-1;font-style:normal;color:var(--dim);font-size:15px;margin-top:-6px}
+@keyframes grow{from{transform:scaleX(0)}}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.st{background:var(--moss);border-radius:var(--r);padding:14px 16px}
+.st b{display:block;font:40px/1 Forum,serif}
+.st .w{color:var(--good)}.st .l{color:var(--bad)}
+.st>span{color:var(--dim);font-size:15px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:4px 14px;align-items:center;font-size:15px}
+.bar .tr{display:grid;gap:3px}
+.bar .t{height:11px;background:#ffffff12;border-radius:2px}
+.bar .t div{height:100%;border-radius:2px;transform-origin:left;animation:grow .9s var(--ease) both}
+.me{background:var(--bad)}.pro{background:var(--gold)}
+.lg{display:flex;gap:16px;font-size:14px;color:var(--dim);margin-bottom:12px}
+.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.panels{display:grid;gap:var(--g);grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.panel{background:var(--moss);border-radius:var(--r);padding:16px}
+.panel.alt{background:var(--stone)}
+.panel h3{font-size:28px}
+.panel p{color:var(--dim);margin:4px 0 12px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.c{position:relative;border-radius:5px;display:flex;flex-direction:column;align-items:center;padding:10px 4px 7px;text-align:center;background:var(--k);color:#1b1410;transition:transform .18s var(--ease)}
+.c:hover{transform:translateY(-2px) rotate(-1deg)}
+.c[data-s=w]{--k:var(--w)}.c[data-s=v]{--k:var(--v)}.c[data-s=s]{--k:var(--s)}
+.c img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 2px #0006)}
+.c b{font-size:13px;line-height:1.1;margin-top:4px}
+.c small{font-size:12px;opacity:.8;margin-top:2px}
+.c i{position:absolute;top:0;right:0;font:700 12px Forum,serif;color:#fff;padding:1px 6px;border-bottom-left-radius:5px;border-top-right-radius:5px;font-style:normal;background:#00000070}
+.c .n{position:absolute;top:0;left:0;font-weight:800;font-size:12px;background:#1b1410;color:#fff;padding:1px 6px;border-bottom-right-radius:5px;border-top-left-radius:5px}
+.x .c{filter:grayscale(.9);opacity:.75}
+.x .c::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 48%,var(--bad) 49%,var(--bad) 52%,transparent 53%)}
+.ab{display:flex;flex-wrap:wrap;gap:6px;counter-reset:a;margin:10px 0}
+.ab span{counter-increment:a;border-radius:4px;padding:5px 10px;font-size:15px;color:#13201a;font-weight:700}
+.ab span::before{content:counter(a)". ";opacity:.6}
+.k1{background:var(--good)}.k2{background:#7fc3b0}.k3{background:#b6b0a2}.k4{background:var(--gold)}
+.fix{display:grid;gap:12px;counter-reset:f}
+.fix div{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;background:var(--moss2);border-radius:var(--r);padding:14px}
+.fix div::before{counter-increment:f;content:counter(f);font:40px/1 Forum,serif;color:var(--gold)}
+.fix b{display:block;font-size:19px}
+.fix span{color:var(--dim)}
+footer{padding:28px 0 40px;color:var(--dim);font-size:14px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr;min-height:0}.hero img{max-height:340px;order:-1}.sc{grid-template-columns:minmax(0,130px) minmax(0,1fr) 44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div>
+<div class="who">Rich Forever way · 29 игр на Ivy</div>
+<h1>Ivy: меньше спирита, больше пушки</h1>
+<p>Лайн у тебя в плюсе. Игры проигрываются позже: ты умираешь в два раза дольше и собираешь Ivy через спирит, хотя Oracle+ почти всегда играет её от оружия.</p>
+<div class="grade"><div class="big">5.5<small>/10</small></div><div>Оценка против игроков Oracle+ по пяти частям игры. Считал по твоим матчам и их статистике за 3 недели.</div></div>
+</div>
+<img src="img/20.webp" alt="Ivy">
+</div></header>
+
+<main>
+<section><div class="wrap">
+<h2>Оценка по частям игры</h2>
+<p class="lead">Сравнение твоих цифр с тем, что делают игроки Oracle+ на Ivy.</p>
+<div class="scores" id="scores"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Почему проигрываются игры</h2>
+<p class="lead">14 побед и 14 поражений. Урон по героям почти одинаковый, лайн тоже. Разница в смертях и в том, что ты делаешь для команды.</p>
+<div class="split" id="split"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Твой билд против Oracle+</h2>
+<p class="lead">Как часто берут айтем. Ты собираешь спирит Ivy, а сильные игроки берут магазин и Tesla Bullets почти в каждой игре.</p>
+<div class="lg"><span style="--c:var(--bad)">ты</span><span style="--c:var(--gold)">Oracle+</span></div>
+<div class="bars" id="cmp"></div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Сборка</h2>
+<p class="lead">Цифра на карточке значит, сколько процентов игроков Oracle+ её берут и к какой минуте.</p>
+<div class="panels">
+<div class="panel"><h3>Лайн</h3><p>0–10 мин. Магазин и Tesla Bullets: пушка делает урон и пушит, пока Kudzu и Stone Form на кулдауне.</p><div class="cards" id="lane"></div></div>
+<div class="panel"><h3>Мид гейм</h3><p>10–20 мин. Active Reload и Capacitor для урона, Healbane против хила, Healing Booster для команды.</p><div class="cards" id="mid"></div></div>
+<div class="panel"><h3>Лейт гейм</h3><p>После 23 мин. Лечение и вампиризм, чтобы не умирать в драках.</p><div class="cards" id="late"></div></div>
+<div class="panel alt"><h3>Ситуативно</h3><p>Под врага: защита от спирита, контроль, Suppressor против спирит-героев.</p><div class="cards" id="sit"></div></div>
+<div class="panel alt x"><h3>Убрать или брать реже</h3><p>У тебя почти каждую игру, у Oracle+ редко.</p><div class="cards" id="cut"></div></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Прокачка умений</h2>
+<p class="lead">Тут ты почти как Oracle+: Stone Form первым. Разница в том, что они раньше качают Kudzu Connection, а Air Drop оставляют на потом.</p>
+<div class="ab">
+<span class="k3">Stone Form</span><span class="k3">Stone Form</span><span class="k2">Entangling Thorns</span><span class="k1">Kudzu Connection</span><span class="k3">Stone Form</span><span class="k1">Kudzu Connection</span><span class="k4">Air Drop</span><span class="k1">Kudzu Connection</span><span class="k1">Kudzu Connection</span><span class="k4">Air Drop</span><span class="k4">Air Drop</span><span class="k4">Air Drop</span>
+</div>
+<p class="lead">Самый частый порядок у Oracle+, 59% побед.</p>
+</div></section>
+
+<section><div class="wrap">
+<h2>Что улучшить</h2>
+<div class="fix">
+<div><p><b>Перейти на билд от пушки</b><span>Extended Magazine, Titanic Magazine и Tesla Bullets к 8-й минуте. Из 3 игр, где ты так собирался, ты выиграл 2. Это мало для вывода, но совпадает с тем, что делают 94–100% игроков Oracle+.</span></p></div>
+<div><p><b>Меньше лежать мёртвым</b><span>7.7 смертей за игру, в поражениях 7.6 минуты мёртвым. Больше всего смертей на 10–20 минуте. 23% смертей в одиночку, ещё 18% в меньшинстве. Перед заходом проверь миникарту, Stone Form держи на побег.</span></p></div>
+<div><p><b>Лечить команду и бить объекты</b><span>В победах ты хилишь союзников вдвое больше (63 против 32 в минуту) и бьёшь объекты почти вдвое сильнее (83 против 50 в минуту). Healing Booster и Healing Tempo сделают это частью билда.</span></p></div>
+<div><p><b>Лайн не трогать</b><span>На 10-й минуте ты в среднем на 258 душ впереди оппонента. Это твоя сильная часть.</span></p></div>
+</div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Данные: deadlock-api.com, 29 матчей игрока на Ivy и матчи игроков Oracle+ за 3 недели до 12 декабря 2026. Ранговых игр у игрока нет, поэтому оценка сравнивает с топом, а не с его рангом. Винрейт у дорогих лейт-айтемов завышен: их чаще покупают в длинных и выигранных играх.</div></footer>
+
+<script>
+{
+const I={"Extended Magazine":[1548066885,1,"w",98,2.5],"Monster Rounds":[1009965641,1,"w",54,3.8],"Titanic Magazine":[2356412290,2,"w",100,6.7],"Tesla Bullets":[811521119,3,"w",94,8.4],"Extra Charge":[3776945997,1,"s",44,9.7],"Battle Vest":[1235347618,2,"v",37,11.4],"Active Reload":[381961617,2,"w",67,13.5],"Mystic Expansion":[754480263,1,"s",59,14],"Capacitor":[710436191,4,"w",71,15.5],"Healbane":[2603935618,2,"v",62,15.3],"Swift Striker":[4104549924,2,"w",36,17.9],"Bullet Resist Shredder":[2971868509,2,"s",47,17.5],"Healing Booster":[2566692615,2,"v",49,19],"Greater Expansion":[1193964439,3,"s",50,23.9],"Siphon Bullets":[1282141666,4,"v",28,25.6],"Healing Tempo":[1427630806,4,"v",32,27],"Escalating Exposure":[3005970438,4,"s",25,27.6],"Leech":[865846625,4,"v",19,26.5],"Spirit Resilience":[2163598980,3,"v",36,22.2],"Bullet Lifesteal":[499683006,2,"v",35,17.2],"Slowing Hex":[1813726886,2,"s",37,16.2],"Vortex Web":[1152158042,4,"s",22,25.7],"Suppressor":[1925087134,2,"s",25,18.5],"Mystic Slow":[1102081447,2,"s",33,20.9],"Cold Front":[1976391348,2,"s",15,9.4],"Lightning Scroll":[493591231,4,"s",19,29.1],"Spirit Burn":[343572757,4,"s",8,31.1],"Trophy Collector":[3074274290,2,"v",24,8.6]};
+const R=["","I","II","III","IV"];
+const G={lane:["Extended Magazine","Monster Rounds","Titanic Magazine","Tesla Bullets","Extra Charge","Battle Vest"],
+mid:["Active Reload","Mystic Expansion","Capacitor","Healbane","Bullet Resist Shredder","Healing Booster"],
+late:["Greater Expansion","Siphon Bullets","Healing Tempo","Escalating Exposure","Leech"],
+sit:["Spirit Resilience","Bullet Lifesteal","Slowing Hex","Vortex Web","Suppressor"],
+cut:["Mystic Slow","Cold Front","Spirit Burn","Lightning Scroll","Trophy Collector"]};
+const num=new Set(["lane","mid"]);
+for(const k in G){document.getElementById(k).innerHTML=G[k].map((n,j)=>{const[id,t,s,p,m]=I[n];return`<div class="c" data-s="${s}">${num.has(k)?`<span class="n">${j+1}</span>`:""}<i>${R[t]}</i><img src="img/${id}.webp" alt=""><b>${n}</b><small>${p}% · ${Math.round(m)} мин</small></div>`}).join("")}
+const S=[["Лайн",8,"var(--good)","+258 душ к 10-й минуте"],["Прокачка умений",8,"var(--good)","почти совпадает с Oracle+"],["Командная игра",5,"var(--gold)","хил и объекты падают в поражениях вдвое"],["Выживание",4,"var(--bad)","7.7 смертей за игру, до 7.6 мин мёртвым"],["Сборка",3,"var(--bad)","спирит-билд вместо пушки, как у 94–100% Oracle+"]];
+document.getElementById("scores").innerHTML=S.map(([n,v,c,e],i)=>`<div class="sc"><span>${n}</span><div class="t"><div style="width:${v*10}%;--c:${c};animation-delay:${i*80}ms"></div></div><b>${v}</b><em>${e}</em></div>`).join("");
+const P=[["Смертей за игру","6.1","9.4"],["Минут мёртвым","4.1","7.6"],["Хил союзникам в минуту","63","32"],["Урон по объектам в минуту","83","50"]];
+document.getElementById("split").innerHTML=P.map(([n,w,l])=>`<div class="st"><span>${n}</span><b><span class="w">${w}</span> <small style="font-size:.5em;color:var(--dim)">→</small> <span class="l">${l}</span></b><span>победы → поражения</span></div>`).join("");
+const C=[["Titanic Magazine",14,100],["Extended Magazine",14,98],["Tesla Bullets",10,94],["Capacitor",10,71],["Healbane",7,62],["Mystic Slow",86,33],["Cold Front",79,15],["Spirit Burn",69,8],["Trophy Collector",76,24],["Lightning Scroll",59,19]];
+document.getElementById("cmp").innerHTML=C.map(([n,a,b],i)=>`<div class="bar"><span>${n}</span><div class="tr"><div class="t"><div class="me" style="width:${a}%;animation-delay:${i*50}ms"></div></div><div class="t"><div class="pro" style="width:${b}%;animation-delay:${i*50}ms"></div></div></div></div>`).join("");
+}
+</script>
+</body>
+</html>
